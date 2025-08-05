@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор себестоимости импорта</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --success: #27ae60;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            color: var(--light);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(44, 62, 80, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+        }
+        
+        header {
+            background: var(--primary);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 4px solid var(--secondary);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: var(--light);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+            gap: 20px;
+        }
+        
+        .input-section {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(52, 73, 94, 0.7);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .result-section {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .card {
+            background: rgba(52, 73, 94, 0.7);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .card h2 {
+            color: var(--secondary);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #e74c3c;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 10px rgba(231, 76, 60, 0.5);
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .result-box {
+            background: rgba(39, 174, 96, 0.2);
+            border: 2px solid var(--success);
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .result-label {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--light);
+        }
+        
+        .result-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--success);
+        }
+        
+        .details {
+            background: rgba(52, 152, 219, 0.2);
+            border: 2px solid var(--secondary);
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .detail-label {
+            font-weight: 500;
+        }
+        
+        .detail-value {
+            color: var(--secondary);
+        }
+        
+        .highlight {
+            color: var(--accent);
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Калькулятор себестоимости импорта</h1>
+            <p class="subtitle">Расчет себестоимости товара в порту РФ</p>
+        </header>
+        
+        <div class="content">
+            <div class="input-section">
+                <div class="card">
+                    <h2>Параметры товара</h2>
+                    <div class="form-group">
+                        <label for="c4">Цена FOB ($/т)</label>
+                        <input type="number" id="c4" value="1400" step="50">
+                    </div>
+                    <div class="form-group">
+                        <label for="c8">Масса в упаковке (кг)</label>
+                        <input type="number" id="c8" value="230" step="10">
+                    </div>
+                    <div class="form-group">
+                        <label for="c9">Количество на паллете (шт)</label>
+                        <input type="number" id="c9" value="4" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="c11">Паллетов в контейнере (шт)</label>
+                        <input type="number" id="c11" value="18" step="1">
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2>Логистика и фрахт</h2>
+                    <div class="form-group">
+                        <label for="c15">Услуги порта отправки ($/конт)</label>
+                        <input type="number" id="c15" value="150" step="10">
+                    </div>
+                    <div class="form-group">
+                        <label for="c17">Ставка фрахта ($/конт)</label>
+                        <input type="number" id="c17" value="1100" step="50">
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2>Таможенные расходы (руб)</h2>
+                    <div class="form-group">
+                        <label for="c25">Выгрузка в порту РФ</label>
+                        <input type="number" id="c25" value="65000" step="1000">
+                    </div>
+                    <div class="form-group">
+                        <label for="c26">Экспедирование</label>
+                        <input type="number" id="c26" value="5000" step="1000">
+                    </div>
+                    <div class="form-group">
+                        <label for="c27">Декларирование груза</label>
+                        <input type="number" id="c27" value="15000" step="1000">
+                    </div>
+                    <div class="form-group">
+                        <label for="c28">МИДК</label>
+                        <input type="number" id="c28" value="26500" step="1000">
+                    </div>
+                    <div class="form-group">
+                        <label for="c29">Взвешивание</label>
+                        <input type="number" id="c29" value="26500" step="1000">
+                    </div>
+                    <div class="form-group">
+                        <label for="c30">Досмотр</label>
+                        <input type="number" id="c30" value="35000" step="1000">
+                    </div>
+                    <div class="form-group">
+                        <label for="c31">Вывоз на терминал</label>
+                        <input type="number" id="c31" value="15000" step="1000">
+                    </div>
+                    <div class="form-group">
+                        <label for="c32">Перегрузка в авто</label>
+                        <input type="number" id="c32" value="15000" step="1000">
+                    </div>
+                    <div class="form-group">
+                        <label for="c33">Хранение в порту</label>
+                        <input type="number" id="c33" value="0" step="1000">
+                    </div>
+                    <div class="form-group">
+                        <label for="c34">Демередж</label>
+                        <input type="number" id="c34" value="0" step="1000">
+                    </div>
+                    <div class="form-group">
+                        <label for="c36">Доставка до склада РФ</label>
+                        <input type="number" id="c36" value="100000" step="1000">
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2>Курсы валют</h2>
+                    <div class="form-group">
+                        <label for="c45">Курс USD для таможни (руб)</label>
+                        <input type="number" id="c45" value="80" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="c47">Курс USD для ТЭО (руб)</label>
+                        <input type="number" id="c47" value="80" step="1">
+                    </div>
+                </div>
+                
+                <button id="calculate-btn">Рассчитать себестоимость</button>
+            </div>
+            
+            <div class="result-section">
+                <div class="card result-box">
+                    <div class="result-label">Себестоимость в порту (РФ)</div>
+                    <div class="result-value" id="result-value">$0.00 / т</div>
+                    <div class="result-details">ИТОГОВАЯ СТОИМОСТЬ</div>
+                </div>
+                
+                <div class="card details">
+                    <h2>Детали расчета</h2>
+                    <div class="detail-item">
+                        <span class="detail-label">Цена FOB:</span>
+                        <span class="detail-value" id="detail-fob">$0.00</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Морской фрахт:</span>
+                        <span class="detail-value" id="detail-freight">$0.00</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Таможенные платежи:</span>
+                        <span class="detail-value" id="detail-customs">$0.00</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Логистические расходы:</span>
+                        <span class="detail-value" id="detail-logistics">$0.00</span>
+                    </div>
+                    <div class="detail-item highlight">
+                        <span class="detail-label">Итого за тонну:</span>
+                        <span class="detail-value" id="detail-total">$0.00</span>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2>О калькуляторе</h2>
+                    <p>Данный калькулятор позволяет рассчитать себестоимость импортного товара в порту РФ с учетом всех логистических, таможенных и транспортных расходов.</p>
+                    <p>Результат расчета соответствует значению в ячейке C41 Excel-файла ("Себестоимость в порту (РФ), $/t").</p>
+                    <p>Для получения точных результатов заполните все поля актуальными значениями.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const calculateBtn = document.getElementById('calculate-btn');
+            
+            calculateBtn.addEventListener('click', function() {
+                // Получение значений из полей ввода
+                const params = {
+                    c4: parseFloat(document.getElementById('c4').value) || 0,
+                    c8: parseFloat(document.getElementById('c8').value) || 0,
+                    c9: parseFloat(document.getElementById('c9').value) || 0,
+                    c11: parseFloat(document.getElementById('c11').value) || 0,
+                    c15: parseFloat(document.getElementById('c15').value) || 0,
+                    c17: parseFloat(document.getElementById('c17').value) || 0,
+                    c25: parseFloat(document.getElementById('c25').value) || 0,
+                    c26: parseFloat(document.getElementById('c26').value) || 0,
+                    c27: parseFloat(document.getElementById('c27').value) || 0,
+                    c28: parseFloat(document.getElementById('c28').value) || 0,
+                    c29: parseFloat(document.getElementById('c29').value) || 0,
+                    c30: parseFloat(document.getElementById('c30').value) || 0,
+                    c31: parseFloat(document.getElementById('c31').value) || 0,
+                    c32: parseFloat(document.getElementById('c32').value) || 0,
+                    c33: parseFloat(document.getElementById('c33').value) || 0,
+                    c34: parseFloat(document.getElementById('c34').value) || 0,
+                    c36: parseFloat(document.getElementById('c36').value) || 0,
+                    c45: parseFloat(document.getElementById('c45').value) || 0,
+                    c47: parseFloat(document.getElementById('c47').value) || 0
+                };
+                
+                // Выполнение расчетов
+                const result = calculateImportCost(params);
+                
+                // Отображение результатов
+                document.getElementById('result-value').textContent = `$${result.portCostPerTon.toFixed(2)} / т`;
+                document.getElementById('detail-fob').textContent = `$${result.fob.toFixed(2)}`;
+                document.getElementById('detail-freight').textContent = `$${result.freightCost.toFixed(2)}`;
+                document.getElementById('detail-customs').textContent = `$${result.customsCost.toFixed(2)}`;
+                document.getElementById('detail-logistics').textContent = `$${result.logisticsCost.toFixed(2)}`;
+                document.getElementById('detail-total').textContent = `$${result.portCostPerTon.toFixed(2)}`;
+            });
+            
+            // Выполнить расчет при загрузке страницы
+            calculateBtn.click();
+        });
+        
+        function calculateImportCost(params) {
+            // Извлекаем значения с проверкой
+            const {
+                c4 = 1400, c8 = 230, c9 = 4, c11 = 18, c15 = 150, c17 = 1100,
+                c25 = 65000, c26 = 5000, c27 = 15000, c28 = 26500, c29 = 26500,
+                c30 = 35000, c31 = 15000, c32 = 15000, c33 = 0, c34 = 0, c36 = 100000,
+                c45 = 80, c47 = 80
+            } = params;
+            
+            // 1. Рассчет массы и объема
+            const C10 = c8 * c9;       // Масса паллета (кг)
+            const C12 = C10 * c11;     // Общая масса партии (кг)
+            const tons = C12 / 1000;   // Масса в тоннах
+            
+            // 2. Расчет морского фрахта
+            const C16 = c15 / tons;    // Услуги порта отправки ($/t)
+            const C18 = c17 / tons;    // Морской фрахт ($/t)
+            const freightCost = C16 + C18;
+            
+            // 3. Расчет таможенных платежей
+            const D21 = (c4 + C18) * 0.1;    // Пошлина ($/t)
+            const D22 = (c4 + C18 + D21) * 0.2; // НДС ($/t)
+            const customsCost = D21 + D22;
+            
+            // 4. Расчет ТЭО расходов
+            const calcTeo = (valueRub, rate) => ({
+                rubT: valueRub / tons,         // Руб/т
+                usdT: (valueRub / tons) / rate // $/т
+            });
+            
+            const teo = {
+                E25: calcTeo(c25, c47), // Выгрузка
+                E26: calcTeo(c26, c47), // Экспедирование
+                E27: calcTeo(c27, c47), // Декларирование
+                E28: calcTeo(c28, c47), // МИДК
+                E29: calcTeo(c29, c47), // Взвешивание
+                E30: calcTeo(c30, c47), // Досмотр
+                E31: calcTeo(c31, c47), // Вывоз на терминал
+                E32: calcTeo(c32, c47), // Перегрузка
+                E33: calcTeo(c33, c47), // Хранение
+                E34: calcTeo(c34, c47), // Демередж
+                E36: calcTeo(c36, c47)  // Доставка
+            };
+            
+            // 5. Расчет стоимости партии
+            const C5 = c4 * tons; // Стоимость партии FOB ($)
+            
+            // 6. Расчет услуг платежного агента
+            const agentBase = (C5 * 0.0036) * c45; // 0.36% от стоимости партии
+            const C35 = (agentBase < 50000 ? 50000 : agentBase) * 1.2;
+            const E35 = {
+                rubT: C35 / tons,
+                usdT: (C35 / tons) / c45
+            };
+            
+            // 7. Итоговая себестоимость
+            const teoSum = Object.values(teo).reduce((sum, item) => sum + item.usdT, 0);
+            const logisticsCost = teoSum + E35.usdT;
+            const portCostPerTon = c4 + C16 + C18 + D21 + D22 + logisticsCost;
+            
+            return {
+                portCostPerTon,
+                fob: c4,
+                freightCost: C16 + C18,
+                customsCost,
+                logisticsCost
+            };
+        }
+    </script>
+</body>
+</html>
